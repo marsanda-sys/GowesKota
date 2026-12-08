@@ -1,0 +1,47 @@
+
+name: Build GowesKota APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'GowesKota.zip'
+      - '.github/workflows/android.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK
+        run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Extract project
+        run: unzip GowesKota.zip -d .
+
+      - name: Build APK
+        run: gradle -p GowesKota assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: GowesKota-APK
+          path: GowesKota/app/build/outputs/apk/debug/app-debug.apk
+          
